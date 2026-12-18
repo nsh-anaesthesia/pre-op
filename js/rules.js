@@ -74,7 +74,7 @@
   var MAIN_RULES = {
     fbc: function (p, c) {
       if (p.grade === "major") return need("Advised for every patient having major surgery.", BOTH);
-      if (has(p.findings, "anaemia")) return need("Clinical anaemia. SASA lists this as a reason to check haemoglobin.", SASA);
+      if (has(p.findings, "anaemia")) return need("Clinical anaemia. SASA lists this as a reason to check haemoglobin. If anaemic, UCT allows 3 to 4 weeks to treat it before surgery.", SASA);
       var why = join([has(p.findings, "bleeding") && "bleeding or a blood disorder",
         c.renal && "kidney disease", c.liver && "liver disease"]);
       if (why) return consider("SASA lists " + why + " as a reason to check haemoglobin.", SASA, UNLESS_RECENT);
@@ -83,8 +83,8 @@
     ue: function (p, c) {
       if (p.grade === "major" && c.uctRisk) return need("Major surgery with " + c.uctRisk + ".", UCT);
       if (has(p.medicines, "doac")) return need("Takes a DOAC. How long before surgery to stop it depends on kidney function (creatinine clearance).", EHRA);
-      var own = join([c.renal && "kidney disease", has(p.medicines, "nephrotoxic") && "medicines that can harm the kidneys"]);
-      if (own) return consider("Has " + own + ". SASA advises urea, creatinine and electrolytes in the light of the assessment, and NICE asks that medicines are taken into account.", SASA, UNLESS_RECENT);
+      if (c.renal) return need("Kidney disease. UCT advises knowing the baseline kidney function, and operating when it is back to baseline.", UCT);
+      if (has(p.medicines, "nephrotoxic")) return consider("Takes medicines that can harm the kidneys. SASA advises urea, creatinine and electrolytes in the light of the assessment, and NICE asks that medicines are taken into account.", SASA, UNLESS_RECENT);
       if (p.grade === "major" || c.high || (p.grade === "intermediate" && p.asa === 2)) {
         var risk = akiRisks(p);
         if (risk.length) return consider("Weak recommendation for " + c.label + ". At risk of acute kidney injury: " + join(risk) + ".", UCT, UNLESS_RECENT);
@@ -119,10 +119,13 @@
       if (has(p.findings, "pulmHtn")) return need("Suspected pulmonary hypertension. SASA advises having an X-ray available.", SASA);
       if (c.cardiacSigns || has(p.findings, "wheeze"))
         return consider("Heart or lung symptoms or signs were entered.", UCT, { orderIf: "they are new or getting worse. Otherwise leave it out" });
+      if (has(p.conditions, "respiratory") && p.grade !== "minor")
+        return consider("Respiratory disease raises the risk of lung complications after surgery.", UCT,
+          { orderIf: "the result would change the plan, such as postponing surgery. UCT advises against using it only to predict risk. Otherwise leave it out" });
       return no((has(p.conditions, "smoker") ? "Smoking alone is not a reason for a chest X-ray." : "Not routine.") + " Only for new or unstable heart or lung signs.", BOTH);
     },
     hba1c: function (p, c) {
-      if (c.diabetes) return need("Has diabetes. A result from the last 3 months is needed.", UCT);
+      if (c.diabetes) return need("Has diabetes. A result from the last 3 months is needed. UCT aims for below 8.5%, though below 10% may be more realistic.", UCT);
       return no("Not needed without diagnosed diabetes.", UCT);
     },
     echo: function (p) {
@@ -130,19 +133,19 @@
       if (has(p.findings, "hfSigns")) return consider("Signs or symptoms of heart failure. Do an ECG first and discuss it with an anaesthetist.", BOTH, UNLESS_RECENT);
       if (has(p.findings, "murmur") && has(p.findings, "cardiacSymptoms")) return consider("Heart murmur with cardiac symptoms. Do an ECG first and discuss it with an anaesthetist.", BOTH, UNLESS_RECENT);
       if (has(p.findings, "pulmHtn")) return consider("Suspected pulmonary hypertension. SASA lists echocardiography among tests guided by the assessment. Discuss with an anaesthetist.", SASA, UNLESS_RECENT);
-      if (has(p.conditions, "hf") && p.grade !== "minor") return consider("Known heart failure. UCT advises an echocardiogram when heart failure is new or has changed since the last one.", UCT, UNLESS_RECENT);
+      if (has(p.conditions, "hf") && p.grade === "major") return consider("Known heart failure having major surgery. UCT advises against an echocardiogram only for patients without symptoms having minor or intermediate surgery.", UCT, UNLESS_RECENT);
       return no("Not advised without symptoms or suspected valve disease.", UCT);
     },
     lung: function (p, c) {
       if (has(p.findings, "wheeze")) return need("Active wheeze, or poor exercise tolerance that is not explained.", UCT);
       if (has(p.conditions, "respiratory")) {
         if (c.high && p.grade !== "minor") return consider("ASA " + p.asa + " with respiratory disease having " + GRADE[p.grade] + " surgery. Ask a senior anaesthetist early.", UCT, UNLESS_RECENT);
-        return consider("Respiratory disease.", UCT, { orderIf: "asthma or COPD is not well controlled, or there is restrictive lung disease such as scoliosis. Otherwise leave it out" });
+        return consider("Respiratory disease. UCT finds it reasonable for asthma, COPD with symptoms, or scoliosis with restricted breathing, if not tested in the last 12 months.", UCT, UNLESS_RECENT);
       }
       return no("Only for wheeze, poor exercise tolerance or respiratory disease.", UCT);
     },
     tft: function (p) {
-      if (has(p.conditions, "thyroid")) return need("Known thyroid disease. Check TSH to confirm treatment is adequate. Postpone elective surgery until the patient is euthyroid.", THY);
+      if (has(p.conditions, "thyroid")) return need("Known thyroid disease. UCT advises clinical and biochemical assessment. Postpone elective surgery until thyroid function is normal: about 2 to 3 months after starting treatment for an underactive thyroid, and 3 to 8 weeks for an overactive one.", THY);
       return no("Not needed without thyroid disease, unless symptoms or signs suggest it.", THY);
     },
     urine: function (p) {
@@ -346,7 +349,7 @@
       items[t.key] = i;
     });
     var e = items.ecg;
-    if (e.stale && e.nice.level === "consider" && p.grade !== "intermediate") e.reason += " NICE accepts an ECG from the last 12 months here.";
+    if (e.stale && e.nice.level === "consider" && p.grade !== "intermediate") e.reason += " UCT and NICE accept an ECG from the last 12 months here.";
     var vbgHelped = applyVbg(items, results.vbg, p, c, day);
     ["ue", "fbc"].forEach(function (k) {
       var i = items[k];
@@ -361,8 +364,14 @@
     });
     return {
       state: "ready", vbgHelped: vbgHelped, vbgUseful: items.ue.wanted || items.fbc.wanted,
-      advice: has(p.conditions, "smoker") ? [{ title: "Stop Smoking", source: "WHO 2020",
-        text: "Advise stopping now and offer support. Stopping 4 weeks or more before surgery lowers the risk of complications." }] : [],
+      advice: [
+        has(p.conditions, "smoker") && { title: "Stop Smoking", source: "WHO 2020",
+          text: "Advise stopping now and offer support. Stopping 4 weeks or more before surgery lowers the risk of complications." },
+        (has(p.conditions, "heart") || has(p.conditions, "hf")) && { title: "When to Postpone Elective Surgery", source: UCT,
+          text: "Postpone and discuss with anaesthetics for: unstable angina; within 6 weeks of a heart attack, angioplasty, bare metal stent or bypass graft; within 6 months of a drug-eluting stent; decompensated heart failure; symptomatic arrhythmia or heart rate over 100 in AF; severe aortic stenosis or symptomatic mitral stenosis; within 3 months of a stroke or TIA." },
+        has(p.conditions, "obesity") && { title: "Obesity", source: UCT,
+          text: "If BMI is over 40, the patient is not suitable for day case surgery, and obstructive sleep apnoea should be excluded." }
+      ].filter(Boolean),
       asaMismatch: p.asa === 1 && (p.conditions || []).length > 0,
       items: TESTS.map(function (t) { return items[t.key]; })
     };

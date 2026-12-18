@@ -11,11 +11,11 @@ the exact condition for ordering on the page. A normal result in date removes mo
 | Age 50, no condition | None | consider U&E | **FBC**; consider U&E |
 | Hypertension | **ECG** | **ECG**; consider U&E | **FBC, U&E, ECG** |
 | Other cardiovascular disease | **ECG** | **ECG**; consider U&E | **FBC, U&E, ECG** |
-| Heart failure | **ECG** | **U&E, ECG, Echo** | **FBC, U&E, ECG, Echo** |
+| Heart failure | **ECG** | **U&E, ECG** | **FBC, U&E, ECG, Echo** |
 | Diabetes | **ECG, HbA1c** | **U&E, ECG, HbA1c** | **FBC, U&E, ECG, HbA1c** |
 | Kidney disease | **FBC, U&E** | **FBC, U&E, ECG** | **FBC, U&E, ECG** |
 | Chronic liver disease | **FBC, INR** | **FBC, U&E, INR** | **FBC, U&E, INR** |
-| Respiratory disease | **ECG**; consider Lung function | **ECG**; consider U&E, Lung function | **FBC, ECG**; consider U&E, Lung function |
+| Respiratory disease | **ECG, Lung function** | **ECG, Lung function**; consider U&E, CXR | **FBC, ECG, Lung function**; consider U&E, CXR |
 | Thyroid disease | **TFT** | **TFT**; consider U&E | **FBC, TFT**; consider U&E |
 | Obesity | None | consider U&E | **FBC**; consider U&E |
 | Current smoker | None | consider U&E | **FBC**; consider U&E |
@@ -39,11 +39,11 @@ the exact condition for ordering on the page. A normal result in date removes mo
 | Age 50, no condition | consider U&E | consider U&E | **FBC**; consider U&E |
 | Hypertension | **ECG**; consider U&E | **ECG**; consider U&E | **FBC, U&E, ECG** |
 | Other cardiovascular disease | **ECG**; consider U&E | **ECG**; consider U&E | **FBC, U&E, ECG** |
-| Heart failure | **U&E, ECG** | **U&E, ECG, Echo** | **FBC, U&E, ECG, Echo** |
+| Heart failure | **U&E, ECG** | **U&E, ECG** | **FBC, U&E, ECG, Echo** |
 | Diabetes | **U&E, ECG, HbA1c** | **U&E, ECG, HbA1c** | **FBC, U&E, ECG, HbA1c** |
 | Kidney disease | **FBC, U&E** | **FBC, U&E, ECG** | **FBC, U&E, ECG** |
 | Chronic liver disease | **FBC, U&E, INR** | **FBC, U&E, INR** | **FBC, U&E, INR** |
-| Respiratory disease | **ECG**; consider U&E, Lung function | **ECG, Lung function**; consider U&E | **FBC, ECG, Lung function**; consider U&E |
+| Respiratory disease | **ECG, Lung function**; consider U&E | **ECG, Lung function**; consider U&E, CXR | **FBC, ECG, Lung function**; consider U&E, CXR |
 | Thyroid disease | **TFT**; consider U&E | **TFT**; consider U&E | **FBC, TFT**; consider U&E |
 | Obesity | consider U&E | consider U&E | **FBC**; consider U&E |
 | Current smoker | consider U&E | consider U&E | **FBC**; consider U&E |
