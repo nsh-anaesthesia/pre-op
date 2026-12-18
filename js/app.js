@@ -65,7 +65,7 @@
   });
   /* Existing results: one tap for age, one for the finding */
   var AGES = {
-    3: ["1 Month", "6 Weeks"],
+    3: ["1 Month", "6 Weeks", "3 Months"],
     6: ["1 Week", "1 Month", "6 Months"],
     12: ["1 Month", "6 Months", "1 Year"]
   };
