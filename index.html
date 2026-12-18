@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en-ZA" data-theme="slate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="description" content="Which tests does this patient need before elective surgery? Based on the SASA Practice Guidelines 2022 and UCT 2020, with NICE NG45 shown where it differs.">
+<title>DRAFT: Pre-Operative Test Guide</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div>
+      <h1>Pre-Operative Test Guide <span class="draft">DRAFT</span></h1>
+      <p>Elective surgery, adults aged 18 and over</p>
+    </div>
+    <button type="button" class="btn" id="reset">New Patient</button>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <form id="form" autocomplete="off" novalidate>
+    <section aria-labelledby="h-patient">
+      <h2 id="h-patient">Patient</h2>
+      <div class="row">
+        <div class="field">
+          <label for="age">Age</label>
+          <input id="age" type="number" inputmode="numeric" min="0" max="120" step="1" aria-describedby="age-err">
+          <p class="err" id="age-err" hidden>Enter an age from 0 to 120.</p>
+        </div>
+        <fieldset class="field">
+          <legend>Pregnancy</legend>
+          <div class="seg" data-radio="pregnancy" data-options="none:Not Possible|possible:Possible|pregnant:Pregnant"></div>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-surgery">
+      <h2 id="h-surgery">Surgery</h2>
+      <div class="row">
+        <fieldset class="field">
+          <legend>Urgency</legend>
+          <div class="seg" data-radio="urgency" data-options="elective:Elective|emergency:Emergency"></div>
+        </fieldset>
+        <div class="field">
+          <label for="surgery-date">Surgery Date</label>
+          <input id="surgery-date" type="date" aria-describedby="sd-err">
+          <p class="err" id="sd-err" hidden>Choose today or a later date.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="discipline">Discipline</label>
+          <select id="discipline"><option value="">All Disciplines</option></select>
+        </div>
+        <div class="field grow combo">
+          <label for="proc">Procedure</label>
+          <input id="proc" type="text" role="combobox" aria-expanded="false" aria-controls="proc-list" aria-autocomplete="list" placeholder="Search, or choose a grade below">
+          <ul id="proc-list" role="listbox" aria-label="Procedures" hidden></ul>
+        </div>
+      </div>
+      <fieldset class="field">
+        <legend>Surgery Grade</legend>
+        <div class="cards" id="grades"></div>
+        <p class="note" id="grade-note" aria-live="polite"></p>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="intra"><span>Intraperitoneal surgery</span></label>
+    </section>
+
+    <section aria-labelledby="h-health">
+      <h2 id="h-health">Health</h2>
+      <fieldset class="field">
+        <legend>ASA Class</legend>
+        <div class="cards four" id="asas"></div>
+        <p class="warn" id="asa-warn" hidden>A patient with any of the conditions below is usually ASA 2 or higher. Check the ASA class.</p>
+      </fieldset>
+      <fieldset class="field"><legend>Conditions</legend><div class="checks" id="conditions"></div></fieldset>
+      <fieldset class="field"><legend>Medicines</legend><div class="checks" id="medicines"></div></fieldset>
+      <fieldset class="field"><legend>Symptoms and Signs</legend><div class="checks" id="findings"></div></fieldset>
+    </section>
+
+    <section aria-labelledby="h-results">
+      <h2 id="h-results">Existing Results</h2>
+      <p class="note lead" id="results-note"></p>
+      <div id="results"></div>
+      <label class="check" id="changed-row" hidden><input type="checkbox" id="changed"><span>The patient's condition has changed since these results</span></label>
+    </section>
+  </form>
+
+  <aside id="output" aria-labelledby="h-output" tabindex="-1">
+    <h2 id="h-output">Tests for This Patient</h2>
+    <div id="out"></div>
+  </aside>
+</main>
+
+<footer class="wrap foot">
+  <details>
+    <summary>Sources and Limits</summary>
+    <div class="prose">
+      <h3>Main Sources</h3>
+      <ul>
+        <li><a href="https://sasaweb.com/wp-content/uploads/2022/09/SAJAAV28N4-2851-4-The-preanaesthesia-period.pdf">SASA Practice Guidelines 2022, Section 4</a></li>
+        <li>UCT 2020: Nejthardt MB, Preoperative Screening, Part II Anaesthesia Refresher Course, University of Cape Town. Strong recommendations are shown as tests to order, and weak ones as tests to consider.</li>
+      </ul>
+      <h3>Comparison Source</h3>
+      <ul>
+        <li><a href="https://www.nice.org.uk/guidance/ng45">NICE NG45 (2016)</a>, with kidney risk factors from <a href="https://www.nice.org.uk/guidance/ng148">NICE NG148</a>. Shown only where its advice differs. NICE leads for urine, pregnancy and sickle cell tests, which the main sources cover little or not at all.</li>
+      </ul>
+      <h3>How Long Results Count</h3>
+      <ul>
+        <li>6 months for most tests (SASA), if the patient's condition has not changed.</li>
+        <li>3 months for HbA1c, and 12 months for echocardiogram and lung function (UCT).</li>
+      </ul>
+      <h3>Smoking</h3>
+      <p>None of the sources lists smoking alone as a reason for a chest X-ray. The ASA gives current smoker as an example of ASA 2. The advice to stop is from the <a href="https://www.who.int/news-room/detail/20-01-2020-smoking-greatly-increases-risk-of-complications-after-surgery">World Health Organization (2020)</a>.</p>
+      <h3>Venous Blood Gas</h3>
+      <p>The VBG rules are a proposal, not guideline advice. They assume an analyser that reports urea, creatinine, electrolytes and haemoglobin. One <a href="https://pubmed.ncbi.nlm.nih.gov/23982441/">comparison in 207 emergency patients</a> found good agreement with the laboratory for creatinine and haemoglobin, and lower sodium and potassium readings on the analyser.</p>
+      <h3>Limits</h3>
+      <ul>
+        <li>Surgery grades not marked as NICE examples are proposals.</li>
+        <li>Group and screen, glucose, HIV and other tests outside these sources are not covered. Follow local policy.</li>
+        <li>This guide has not been clinically validated. It supports clinical judgement and does not replace it.</li>
+      </ul>
+      <h3>Privacy</h3>
+      <p>Patient details stay on this page. They are not sent or saved, and are cleared when the page closes. Only test prices are saved, in this browser.</p>
+    </div>
+  </details>
+  <details>
+    <summary>To Do</summary>
+    <div class="prose">
+      <ul>
+        <li>Review the surgery grades.</li>
+        <li>Add NHLS prices.</li>
+        <li>Check permission to use NICE content.</li>
+      </ul>
+    </div>
+  </details>
+</footer>
+
+<a class="jump" id="jump" href="#output" hidden></a>
+
+<dialog id="price-dialog" aria-labelledby="h-price">
+  <form method="dialog" id="price-form">
+    <h2 id="h-price">Test Prices</h2>
+    <p class="note">Enter the price of each test in rand. Tick the tests you would usually order for every patient.</p>
+    <table><thead><tr><th scope="col">Test</th><th scope="col">Price (R)</th><th scope="col">Usually Ordered</th></tr></thead><tbody id="price-rows"></tbody></table>
+    <div class="field"><label for="price-source">Price List and Year</label><input id="price-source" type="text"></div>
+    <p class="err" id="price-err" hidden>Prices must be zero or more.</p>
+    <div class="actions"><button type="button" class="btn" id="price-cancel">Cancel</button><button type="submit" class="btn primary">Save Prices</button></div>
+  </form>
+</dialog>
+
+<noscript><p class="wrap">This guide needs JavaScript. Turn it on in your browser settings and reload.</p></noscript>
+<script src="js/procedures.js"></script>
+<script src="js/prices.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
