@@ -35,7 +35,7 @@ is(run({ grade: "major", age: 65 }).ecg.status, "no"); is(run({ grade: "major", 
 // SASA lists
 for (const c of ["hypertension", "heart", "diabetes", "respiratory"]) { const r = run({ asa: 2, conditions: [c] }).ecg; is(r.status, "consider"); is(r.differs, true); is(/UCT advises against/.test(r.reason), true); }
 for (const f of ["cardiacSymptoms", "hfSigns", "valve"]) is(run({ findings: [f] }).ecg.status, "need");
-for (const f of ["anaemia", "bleeding"]) is(run({ findings: [f] }).fbc.status, "consider");
+is(run({ findings: ["anaemia"] }).fbc.status, "need"); is(run({ findings: ["bleeding"] }).fbc.status, "consider");
 is(run({ findings: ["chest"] }).cxr.status, "need"); is(run({ findings: ["chest"] }).cxr.differs, true);
 is(run({ findings: ["cardiacSymptoms"] }).cxr.status, "consider"); is(run({ grade: "major", asa: 4 }).cxr.status, "no");
 // Smoking: no X-ray by itself, ASA 1 queried, advice to stop
@@ -46,9 +46,9 @@ for (const k of ["fbc", "ue", "inr", "ecg", "lung"]) for (const grade of ["minor
 // UCT echo, lung, thyroid, HbA1c
 is(run({ findings: ["murmur"] }).echo.status, "no"); is(run({ findings: ["valve"] }).echo.status, "need"); is(run({ findings: ["hfSigns"] }).echo.status, "consider");
 is(run({ findings: ["wheeze"] }).lung.status, "need"); is(run({ asa: 2, conditions: ["respiratory"] }).lung.status, "consider");
-is(run({ asa: 2, conditions: ["thyroid"] }).tft.status, "consider"); is(run({ asa: 2, conditions: ["diabetes"] }).hba1c.status, "need");
-is(run({ medicines: ["warfarin"] }).inr.status, "consider"); is(run({ medicines: ["doac"] }).inr.status, "no"); is(run({ asa: 2, conditions: ["liver"] }).inr.status, "consider");
-is(run({ findings: ["uti"] }).urine.status, "consider"); is(run({ pregnancy: "possible" }).preg.status, "consider");
+is(run({ asa: 2, conditions: ["thyroid"] }).tft.status, "need"); is(run({ asa: 2, conditions: ["diabetes"] }).hba1c.status, "need");
+is(run({ medicines: ["warfarin"] }).inr.status, "need"); is(run({ medicines: ["doac"] }).inr.status, "no"); is(run({ asa: 2, conditions: ["liver"] }).inr.status, "consider");
+is(run({ findings: ["uti"] }).urine.status, "need"); is(run({ pregnancy: "possible" }).preg.status, "consider");
 // NICE is labelled only where it differs
 is(run({ grade: "major", asa: 2 }).fbc.differs, false); is(run({ grade: "major", asa: 3 }).ue.differs, true); is(run({}).tft.differs, false);
 // Result age, on the day of surgery
@@ -58,7 +58,7 @@ for (const [k, ok, old] of [["fbc", "2026-06-18", "2026-06-17"], ["ecg", "2026-0
   is(res(k, { inDate: true, finding: "baseline" }).status, "done"); is(res(k, { inDate: false }).status, res(k, undefined).status);
   is(res(k, { inDate: true, finding: "new" }).status, "review"); is(res(k, { inDate: true, finding: "normal" }, { changed: true }).status, res(k, undefined).status);
 }
-is(/NICE accepts 12 months/.test(run({ grade: "major", age: 70, results: { ecg: { inDate: false } } }).ecg.reason), true);
+is(/NICE accepts an ECG from the last 12 months/.test(run({ grade: "major", age: 70, results: { ecg: { inDate: false } } }).ecg.reason), true);
 // VBG
 const v = (vbg, o) => run({ grade: "major", results: { vbg: { inDate: true, ue: "normal", hb: "normal", ...vbg } }, ...o });
 is(v().ue.status, "done"); is(v().fbc.status, "consider"); is(v().a.vbgHelped, true);
@@ -68,6 +68,43 @@ is(v({}, { grade: "minor", findings: ["anaemia"] }).fbc.status, "done"); is(v({}
 is(v({ hb: "low" }, { grade: "intermediate", asa: 2 }).fbc.status, "need", "low Hb is never hidden");
 is(v({ inDate: false }).ue.status, "consider"); is(v({}, { changed: true }).ue.status, "consider"); is(!!run({ grade: "major" }).ue.hint, true);
 is(run({ grade: "major", results: { vbg: { inDate: true, ue: "normal", hb: "normal" }, fbc: { inDate: true, finding: "normal" } } }).fbc.status, "done");
+// Definitive advice: every "consider" says exactly when to order
+for (const o of [{ asa: 2, conditions: ["liver"] }, { grade: "major" }, { asa: 2, conditions: ["hypertension"] }, { findings: ["wheeze"] },
+  { pregnancy: "possible" }, { asa: 2, conditions: ["respiratory"] }, { findings: ["hfSigns"] }, { grade: "major", age: 70 }])
+  for (const i of run(o).a.items) if (i.status === "consider") is(i.orderIf.length > 0, true, "orderIf " + i.key + " " + JSON.stringify(o));
+// No result available: tests that depend on a recent result move to "order"
+const thy = (r) => run({ asa: 2, conditions: ["thyroid"], results: { tft: r } }).tft;
+is(thy({ none: true }).status, "need"); is(thy({ none: true }).missing, true); is(/No result is available/.test(thy({ none: true }).reason), true);
+is(thy({ inDate: true, finding: "normal" }).status, "done"); is(thy({ inDate: false }).status, "need"); is(/Not needed if/.test(thy(undefined).skipIf), true);
+const liv = (r, o) => run({ asa: 2, conditions: ["liver"], results: r, ...o });
+is(liv({}).fbc.status, "consider"); is(liv({ fbc: { none: true } }).fbc.status, "need"); is(liv({ fbc: { inDate: false } }).fbc.status, "need");
+is(liv({ fbc: { inDate: true, finding: "normal" } }).fbc.status, "done"); is(liv({ fbc: { inDate: true, finding: "normal" } }, { changed: true }).fbc.status, "need");
+is(liv({ inr: { none: true } }).inr.status, "need"); is(liv({ ue: { none: true } }, { grade: "major" }).ue.status, "need", "major with liver disease is at AKI risk");
+is(run({ grade: "major", results: { ue: { none: true } } }).ue.status, "consider", "no AKI risk: stays consider");
+is(run({ grade: "major", age: 70, results: { ecg: { none: true } } }).ecg.status, "need");
+is(run({ grade: "major", age: 70, results: { ecg: { none: true } } }).ecg.differs, true, "NICE consider shown");
+is(run({ asa: 2, conditions: ["hypertension"], results: { ecg: { none: true } } }).ecg.status, "need", "SASA leads: listed condition, no ECG on file");
+is(run({ asa: 2, conditions: ["hypertension"], results: { ecg: { none: true } } }).ecg.differs, true, "NICE difference still shown");
+// ESC shown only where it differs
+is(run({ grade: "intermediate", asa: 2, age: 70 }).ecg.others.length, 1, "ESC: ECG for 65+ before intermediate surgery");
+is(run({ grade: "intermediate", asa: 2, conditions: ["hypertension"] }).ecg.others.length, 0, "ECG already ordered");
+is(run({ findings: ["hfSigns"] }).echo.others[0].source, "ESC 2022"); is(run({}).echo.others.length, 0);
+is(run({ asa: 3, conditions: ["hypertension"], results: { ecg: { none: true } } }).ecg.status, "need", "minor ASA 3: NICE 12 months");
+is(run({ findings: ["hfSigns"], results: { echo: { none: true } } }).echo.status, "need");
+is(run({ findings: ["cardiacSymptoms"], results: { cxr: { none: true } } }).cxr.status, "consider", "CXR needs new or worse signs");
+is(run({ asa: 2, conditions: ["renal"] }).ue.status, "consider"); is(run({ asa: 2, medicines: ["nephrotoxic"], results: { ue: { none: true } } }).ue.status, "need");
+is(run({ medicines: ["warfarin"], results: { inr: { inDate: true, finding: "normal" } } }).inr.status, "need", "warfarin INR is timed to surgery");
+is(run({ asa: 2, conditions: ["diabetes"], results: { hba1c: { none: true } } }).hba1c.status, "need");
+is(v({}, { results: { ue: { none: true }, vbg: { inDate: true, ue: "normal", hb: "normal" } } }).ue.status, "done", "VBG covers missing U&E");
+// Gaps found by the review of every condition, medicine and finding
+is(run({ medicines: ["doac"] }).ue.status, "need", "DOAC: kidney function sets the stopping time");
+is(run({ medicines: ["doac"], results: { ue: { inDate: true, finding: "normal" } } }).ue.status, "done");
+for (const k of ["cxr", "ecg"]) is(run({ asa: 3, findings: ["pulmHtn"] })[k].status, "need", "pulmonary hypertension " + k);
+is(run({ asa: 3, findings: ["pulmHtn"], results: { echo: { none: true } } }).echo.status, "need");
+is(run({ asa: 3, grade: "intermediate", conditions: ["hf"], results: { echo: { none: true } } }).echo.status, "need", "known HF, no echo on file");
+is(run({ asa: 3, grade: "intermediate", conditions: ["hf"], results: { echo: { inDate: true, finding: "baseline" } } }).echo.status, "done");
+is(run({ asa: 3, conditions: ["hf"] }).echo.status, "no", "known HF, minor surgery");
+is(run({ asa: 3, grade: "minor", findings: ["hfSigns"] }).ue.status, "consider", "HF signs count as an AKI risk");
 // Scope and completeness
 is(run({ age: 17 }).state, "scope"); is(run({ age: 18 }).state, "ready"); is(run({ pregnancy: "pregnant" }).state, "scope"); is(run({ urgency: "emergency" }).state, "scope");
 is(run({ asa: 0 }).state, "incomplete"); is(run({ age: undefined }).state, "incomplete"); is(run({ conditions: ["obesity"] }).a.asaMismatch, true);

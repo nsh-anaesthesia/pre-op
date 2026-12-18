@@ -19,6 +19,12 @@
   </div>
 </header>
 
+<!-- Temporary: example patients for demonstrations. Remove this block and js/demo.js to take them out. -->
+<div class="wrap demo" id="demo" role="group" aria-labelledby="h-demo" hidden>
+  <h2 id="h-demo">Example Patients</h2>
+  <p>Temporary, for demonstration only. These are made-up patients.</p>
+</div>
+
 <main class="wrap layout">
   <form id="form" autocomplete="off" novalidate>
     <section aria-labelledby="h-patient">
@@ -106,7 +112,16 @@
       <h3>Comparison Source</h3>
       <ul>
         <li><a href="https://www.nice.org.uk/guidance/ng45">NICE NG45 (2016)</a>, with kidney risk factors from <a href="https://www.nice.org.uk/guidance/ng148">NICE NG148</a>. Shown only where its advice differs. NICE leads for urine, pregnancy and sickle cell tests, which the main sources cover little or not at all.</li>
+        <li>ESC 2022 Guidelines on non-cardiac surgery (Halvorsen et al., Eur Heart J 2022). Shown only where its advice differs.</li>
       </ul>
+      <h3>Where SASA Is Silent</h3>
+      <ul>
+        <li>INR on warfarin: British Society for Haematology 2016 (Keeling et al.). Check the INR the day before surgery.</li>
+        <li>Kidney function on a DOAC: EHRA 2021 practical guide (Steffel et al.). Kidney function sets when to stop it.</li>
+        <li>TSH in known thyroid disease: UCT 2020 and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5398303/">Palace 2017</a>.</li>
+      </ul>
+      <h3>Missing Results</h3>
+      <p>Where SASA lists a condition as a reason for a test, the test is ordered when no result is in date. Choose <b>No Result</b> under Existing Results when a test has not been done.</p>
       <h3>How Long Results Count</h3>
       <ul>
         <li>6 months for most tests (SASA), if the patient's condition has not changed.</li>
@@ -133,6 +148,9 @@
         <li>Review the surgery grades.</li>
         <li>Add NHLS prices.</li>
         <li>Check permission to use NICE content.</li>
+        <li>Review the new rules for missing results, DOACs, thyroid disease, heart failure and pulmonary hypertension.</li>
+        <li>Check the ESC notes against the full guideline.</li>
+        <li>Remove the example patients before clinical use.</li>
       </ul>
     </div>
   </details>
@@ -155,6 +173,7 @@
 <script src="js/procedures.js"></script>
 <script src="js/prices.js"></script>
 <script src="js/rules.js"></script>
+<script src="js/demo.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

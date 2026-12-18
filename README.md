@@ -10,9 +10,11 @@ It covers elective surgery in adults aged 18 and over who are not pregnant.
 
 - Takes the patient's age, ASA class, conditions, medicines, symptoms and planned surgery.
 - Sets the surgery grade from a list of procedures, or lets the user choose it.
-- Asks only for existing results that matter for that patient, with quick options for their age.
-- Lists tests to order, to consider, and not needed, each with a reason and source.
-- Shows NICE advice where it differs from the main South African sources.
+- Asks only for existing results that matter for that patient, with quick options for their age, or **No Result** if the test has not been done.
+- Lists tests to order, to consider, and not needed, each with a reason and source. Every test to consider says exactly when to order it.
+- When a needed result is missing or out of date, moves the test from "consider" to "order".
+- Shows NICE, ESC and EHRA advice where it differs from SASA, the main source.
+- Has four made-up example patients for demonstrations (temporary).
 - Estimates the cost avoided, once test prices are added.
 
 It works on phones, tablets and computers.
@@ -36,7 +38,11 @@ There is nothing to install or build. You can also open `index.html` directly on
 | Colour theme | `data-theme` in the second line of `index.html`: `slate`, `green`, `blue` or `plum` |
 | Wording and layout | `index.html`, `js/app.js`, `styles.css` |
 
-After changing a rule, run `node tests/rules.test.js`. It checks the rules against the UCT 2020 table and NICE NG45 Tables 1 to 3.
+After changing a rule, run `node tests/rules.test.js`. It checks the rules against the UCT 2020 table and NICE NG45 Tables 1 to 3. Then run `node tests/triggers.js` to rebuild [`docs/test-triggers.md`](docs/test-triggers.md), a table of what each condition, medicine and finding triggers on its own when no earlier result is available.
+
+### Example Patients (Temporary)
+
+Four made-up patients appear above the form for demonstrations. To remove them, delete `js/demo.js`, its `<script>` tag and the block marked "Temporary" in `index.html`.
 
 ## TODO
 
@@ -44,15 +50,23 @@ After changing a rule, run `node tests/rules.test.js`. It checks the rules again
 - [ ] **NHLS prices:** add prices, including the VBG, and the price list year in `js/prices.js`.
 - [ ] **NICE content permission:** check the terms for use outside the UK.
 - [ ] **VBG rules:** have the department review them, and check what the hospital's analyser reports.
+- [ ] **New order rules:** review the rules added for missing results, DOACs, thyroid disease, known heart failure and suspected pulmonary hypertension (see below).
+- [ ] **ESC 2022 wording:** check the ESC notes against the full guideline text. They were written from a summary.
+- [ ] **Example patients:** remove them before clinical use.
 
 ## How Decisions Are Made
 
 - SASA 2022 is the main source. UCT 2020 (Nejthardt, Part II Anaesthesia Refresher Course) adds detail by ASA class and surgery grade. Strong recommendations become tests to order, and weak ones become tests to consider.
-- Where UCT advises against a test that SASA lists, the test is shown as one to consider. This affects ECG for minor surgery, and full blood count for kidney or liver disease in smaller operations.
+- Every test to consider says exactly when to order it. Either the page settles it from the results (below), or it names the clinical condition, such as "Order if the symptoms are new or getting worse".
+- **Missing results.** Where SASA lists a condition as a reason for a test, the test is ordered when there is no result in date: **No Result** chosen, a result older than its limit, or a change in the patient's condition. A normal result in date means no repeat. This covers full blood count (kidney or liver disease, bleeding), U&E (kidney disease, medicines that harm the kidneys, risk of acute kidney injury), INR (liver disease, bleeding), ECG (heart disease, long-standing hypertension, poorly controlled diabetes, chronic respiratory disease, murmur, over 65 with major surgery), echocardiogram (heart failure signs, murmur with symptoms, suspected pulmonary hypertension, known heart failure before intermediate or major surgery) and lung function (ASA 3 or 4 respiratory disease before intermediate or major surgery).
+- Where UCT or NICE advises against a test that SASA lists, SASA leads, and the difference is shown. This affects ECG for minor surgery.
+- Where SASA is silent, the page uses: BSH 2016 for INR on warfarin (the day before surgery, whatever earlier results show), EHRA 2021 for kidney function on a DOAC (it sets when to stop), UCT 2020 and Palace 2017 for TSH in known thyroid disease, and NICE for urine, pregnancy and sickle cell tests.
+- Clinical anaemia, suspected urinary infection that would change the decision to operate, and suspected pulmonary hypertension (chest X-ray, SASA) are orders, because the condition for the test is already met.
+- Obesity and smoking alone add no test.
 - SASA gives "older age" as a reason for an ECG without a cut-off. The app uses over 65, for major surgery only, from UCT.
 - UCT's major surgery row for ASA 2 has no patient label. The app reads it as ASA 2 with cardiovascular disease, kidney disease or diabetes, like the row above it.
 - Smoking alone adds no test. It prompts an ASA class check and advice to stop (WHO 2020).
-- NICE NG45 appears beside a test only where its advice differs.
+- NICE NG45 and ESC 2022 appear beside a test only where their advice differs.
 - Results count for 6 months (SASA). HbA1c counts for 3 months, and echocardiogram and lung function for 12 months (UCT).
 
 ## VBG Rules (Proposed)
@@ -72,6 +86,10 @@ After changing a rule, run `node tests/rules.test.js`. It checks the rules again
 - Nejthardt MB. Preoperative Screening: Who, When and How? Part II Anaesthesia Refresher Course, University of Cape Town, 2020.
 - NICE. [Routine Preoperative Tests for Elective Surgery (NG45)](https://www.nice.org.uk/guidance/ng45), 2016.
 - NICE. [Acute Kidney Injury (NG148)](https://www.nice.org.uk/guidance/ng148).
+- Keeling D, Tait RC, Watson H. Peri-operative management of anticoagulation and antiplatelet therapy. Br J Haematol. 2016;175:602–13 (BSH 2016).
+- Steffel J, et al. 2021 European Heart Rhythm Association Practical Guide on the use of non-vitamin K antagonist oral anticoagulants. Europace. 2021;23:1612–76 (EHRA 2021).
+- Halvorsen S, et al. 2022 ESC Guidelines on cardiovascular assessment and management of patients undergoing non-cardiac surgery. Eur Heart J. 2022;43:3826–924 (ESC 2022).
+- Palace MR. [Perioperative Management of Thyroid Dysfunction](https://pmc.ncbi.nlm.nih.gov/articles/PMC5398303/). Health Serv Insights. 2017;10:1178632916689677.
 - World Health Organization. [Smoking Greatly Increases Risk of Complications After Surgery](https://www.who.int/news-room/detail/20-01-2020-smoking-greatly-increases-risk-of-complications-after-surgery), 2020.
 - [Comparison of blood gas analyser and laboratory results](https://pubmed.ncbi.nlm.nih.gov/23982441/) in 207 emergency patients.
 

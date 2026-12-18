@@ -37,7 +37,8 @@
       ["murmur", "Heart murmur"], ["valve", "Suspected moderate or severe valve disease"], ["hfSigns", "Signs or symptoms of heart failure"],
       ["wheeze", "Active wheeze", "Or poor exercise tolerance that is not explained"],
       ["anaemia", "Clinical anaemia"], ["bleeding", "Bleeding or blood disorder"],
-      ["chest", "Chest findings", "Lung signs with reduced function, coughing blood, recent chest injury or suspected pulmonary hypertension"],
+      ["chest", "Chest findings", "Lung signs with reduced function, coughing blood or recent chest injury"],
+      ["pulmHtn", "Suspected pulmonary hypertension"],
       ["uti", "Suspected urinary infection", "If it would change the decision to operate"]]
   };
 
@@ -64,9 +65,9 @@
   });
   /* Existing results: one tap for age, one for the finding */
   var AGES = {
-    3: ["1 Month", "6 Weeks", "3 Months"],
-    6: ["1 Week", "1 Month", "3 Months", "6 Months"],
-    12: ["1 Month", "3 Months", "6 Months", "1 Year"]
+    3: ["1 Month", "6 Weeks"],
+    6: ["1 Week", "1 Month", "6 Months"],
+    12: ["1 Month", "6 Months", "1 Year"]
   };
   var OVER = { 3: "Over 3 Months", 6: "Over 6 Months", 12: "Over 1 Year" };
   var FINDINGS = [["normal", "Normal"], ["baseline", "Known Abnormal"], ["new", "New Abnormal"]];
@@ -97,7 +98,8 @@
   resultTests.forEach(function (t) {
     picked[t.key] = {};
     var m = R.monthsFor(t.key);
-    var age = chipRow(t, "age", "Within", AGES[m].map(function (a) { return [a, a]; }).concat([["over", OVER[m], true], ["date", "Date"]]));
+    var age = chipRow(t, "age", "Within", AGES[m].map(function (a) { return [a, a]; })
+      .concat([["over", OVER[m], true], ["date", "Date"], ["none", "No Result", true]]));
     age.append(h("input", { type: "date", id: "d-" + t.key, "aria-label": t.name + " date", "aria-describedby": "e-" + t.key, hidden: true }));
     var row = h("div", { className: "res", id: "r-" + t.key }, h("h3", {}, t.name, t.note && h("small", {}, t.note)), age,
       h("p", { className: "err", id: "e-" + t.key, hidden: true }));
@@ -187,11 +189,14 @@
       first.items.forEach(function (i) { show[i.key] = i.wanted; });
       show.vbg = first.vbgUseful;
     }
+    var blank = [];
     resultTests.forEach(function (t) {
       var r = picked[t.key], row = $("r-" + t.key), d = $("d-" + t.key), err = $("e-" + t.key), msg = "", entry = null;
       row.hidden = !show[t.key];
       d.hidden = r.age !== "date";
-      if (show[t.key] && r.age) {
+      if (show[t.key] && !r.age && t.key !== "vbg") blank.push(t.key);
+      if (show[t.key] && r.age === "none") results[t.key] = { none: true };
+      else if (show[t.key] && r.age) {
         any = true;
         if (r.age !== "date") entry = { inDate: r.age !== "over" };
         else if (!d.value) problems.push(t.name + " date");
@@ -204,16 +209,19 @@
         if (entry) results[t.key] = entry;
       }
       err.textContent = msg; err.hidden = !msg; d.setAttribute("aria-invalid", !!msg);
+      row.classList.toggle("blank", !!show[t.key] && !r.age);
       row.querySelectorAll(".chips").forEach(function (c) {
-        if (c.dataset.field !== "age") c.hidden = !r.age;
+        if (c.dataset.field !== "age") c.hidden = !r.age || r.age === "none";
         c.querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", String(r[c.dataset.field] === b.dataset.value)); });
       });
     });
     $("changed-row").hidden = !any; if (!any) $("changed").checked = false;
-    var rows = Object.keys(show).some(function (k) { return show[k] && picked[k]; });
-    $("results-note").textContent = first.state !== "ready" ? "Complete the sections above to see which results are relevant."
-      : rows ? "Choose how old each result will be on the day of surgery. Skip any that have not been done." : "No existing results are needed for this patient.";
-    return { results: results, problems: problems };
+    var rows = Object.keys(show).some(function (k) { return show[k] && picked[k]; }), note = $("results-note");
+    if (first.state !== "ready") note.textContent = "Complete the sections above to see which results are relevant.";
+    else if (!rows) note.textContent = "No existing results are needed for this patient.";
+    else note.replaceChildren("Choose how old each result will be on the day of surgery. ",
+      h("b", {}, "If a test has not been done, choose No Result."), " The advice below then shows exactly what to order.");
+    return { results: results, problems: problems, blank: blank };
   }
 
   /* Prices */
@@ -299,6 +307,10 @@
       jump.textContent = "";
     } else {
       if (a.asaMismatch) parts.push(h("p", { className: "warn" }, "ASA 1 was chosen with a condition ticked. Check the ASA class before using this list."));
+      var blank = a.items.filter(function (i) { return got.blank.indexOf(i.key) !== -1 && (i.status === "need" || i.status === "consider") && i.source.indexOf("VBG") === -1; })
+        .map(function (i) { return i.name; });
+      if (blank.length) parts.push(h("p", { className: "pending" }, h("b", {}, "Results not entered: "), blank.join(", ") + ". ",
+        "Choose how old each one is, or No Result, under Existing Results to settle the advice."));
       GROUPS.forEach(function (gr) {
         if (gr[0] === "no") a.advice.forEach(function (d) {
           parts.push(h("div", { className: "advice" }, h("h3", {}, d.title), h("p", {}, d.text), h("cite", {}, d.source)));
@@ -310,9 +322,13 @@
           return;
         }
         parts.push(h("div", { className: "group " + gr[2] }, h("h3", {}, gr[1], h("span", {}, String(its.length))),
-          h("ul", {}, ...its.map(function (i) { 
-            return h("li", {}, h("b", {}, i.name), h("p", {}, i.reason), i.hint && h("p", { className: "hint" }, i.hint), h("cite", {}, i.source),
-              i.differs && h("p", { className: "nice" }, h("b", {}, "NICE differs: " + NICE_WORDS[i.nice.level] + "."), i.nice.reason && " " + i.nice.reason));
+          h("ul", {}, ...its.map(function (i) {
+            return h("li", {}, h("b", {}, i.name, i.missing && h("span", { className: "tag" }, "No Result")), h("p", {}, i.reason),
+              i.orderIf && h("p", { className: "if" }, h("b", {}, "Order if "), i.orderIf + "."),
+              i.skipIf && h("p", { className: "hint" }, i.skipIf),
+              i.hint && h("p", { className: "hint" }, i.hint), h("cite", {}, i.source),
+              i.differs && h("p", { className: "nice" }, h("b", {}, "NICE differs: " + NICE_WORDS[i.nice.level] + "."), i.nice.reason && " " + i.nice.reason),
+              ...(i.others || []).map(function (o) { return h("p", { className: "nice" }, h("b", {}, o.source + " differs."), " " + o.text); }));
           }))));
       });
       var n = function (s) { return a.items.filter(function (i) { return i.status === s; }).length; };
@@ -339,5 +355,30 @@
   $("reset").addEventListener("click", function () {
     clearForm(); proc = null; closeList(); update(); window.scrollTo(0, 0); $("age").focus();
   });
+  /* Temporary: example patients, from js/demo.js. */
+  function isoIn(days) { var d = new Date(); d.setDate(d.getDate() + days); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function setRadio(n, v) { var r = document.querySelector("[name=" + n + '][value="' + v + '"]'); if (r) r.checked = true; }
+  function loadDemo(d) {
+    clearForm(); closeList();
+    $("age").value = String(d.age); setRadio("pregnancy", d.pregnancy); setRadio("urgency", "elective");
+    $("surgery-date").value = isoIn(d.inDays || 14);
+    proc = PROCS.filter(function (p) { return p.name === d.procedure; })[0] || null;
+    if (proc) { input.value = proc.name; setRadio("grade", proc.grade); $("intra").checked = proc.intraperitoneal; }
+    setRadio("asa", d.asa);
+    ["conditions", "medicines", "findings"].forEach(function (g) {
+      (d[g] || []).forEach(function (v) { var c = document.querySelector("[name=" + g + '][value="' + v + '"]'); if (c) c.checked = true; });
+    });
+    Object.keys(d.results || {}).forEach(function (k) { if (picked[k]) picked[k] = Object.assign({}, d.results[k]); });
+    update();
+  }
+  if (window.PREOP_DEMOS && $("demo")) {
+    window.PREOP_DEMOS.forEach(function (d) {
+      var b = h("button", { type: "button", className: "chip", title: d.title }, d.label);
+      b.addEventListener("click", function () { loadDemo(d); });
+      $("demo").insertBefore(b, $("demo").querySelector("p"));
+    });
+    $("demo").hidden = false;
+  }
+
   clearForm(); update();
 })();
