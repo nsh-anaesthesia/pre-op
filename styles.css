@@ -171,3 +171,59 @@ td input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
 @media (max-height:500px) and (max-width:980px){.jump{padding-block:8px}}
 @media (pointer:coarse){.chip,.chips input[type=date]{min-height:44px}.check{min-height:44px;padding-block:11px}}
 @media print{.jump,.demo,.top .btn,#form,.cost .btn{display:none!important}.layout{display:block}#output{position:static;max-height:none}}
+
+/* Study pages (mmed.html, guidelines.html) and the page links shared by all three pages. */
+.site-nav{display:flex;flex-wrap:wrap;gap:2px 22px;padding-top:10px;font-size:15px}
+.site-nav a{color:var(--muted);text-decoration:none;padding-block:4px 3px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--ink)}
+.site-nav a[aria-current=page]{color:var(--accent-dark);font-weight:600;border-bottom-color:var(--accent)}
+.page{padding-block:32px 56px;display:grid;gap:44px}
+.page>section{display:grid;gap:14px;align-content:start}
+.page>section>p,.page>section>ul,.page>section>ol{max-width:76ch}
+.page ul,.page ol{padding-left:20px}
+.page li+li{margin-top:6px}
+.kicker{font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.people{display:flex;flex-wrap:wrap;gap:14px 48px;padding:16px 0;border-block:1px solid var(--line)}
+.people dt{font-size:15px;color:var(--muted)}
+.people dd{margin:0;font-weight:600}
+.notice{background:var(--tint);border-left:4px solid var(--accent);padding:14px 18px;display:grid;gap:6px;max-width:76ch}
+.notice.amber{background:var(--amber-bg);border-left-color:var(--amber)}
+.notice.amber b{color:#5f3900}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:phase}
+.phase{border:1px solid var(--line);border-top:4px solid var(--accent);padding:16px 18px;display:grid;gap:10px;align-content:start}
+.phase h3{display:flex;gap:10px;align-items:baseline}
+.phase h3::before{counter-increment:phase;content:counter(phase);display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:15px}
+.phase p,.phase li{font-size:16px;color:var(--soft)}
+.phase .label{font-size:15px;font-weight:600;color:var(--ink);margin-top:2px}
+.sub{border:1px dashed var(--field);padding:14px 18px;max-width:76ch;display:grid;gap:6px}
+.sub p{font-size:16px;color:var(--soft)}
+.studies{list-style:none;padding:0!important;display:grid;gap:0;max-width:none!important}
+.studies li{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 24px;padding-block:14px;border-top:1px solid var(--line);margin:0!important}
+.studies li:last-child{border-bottom:1px solid var(--line)}
+.studies .who b{display:block}
+.studies .who span{font-size:15px;color:var(--muted)}
+.studies p{font-size:16px}
+.studies p+p{margin-top:4px}
+.studies cite{font-style:normal;font-size:15px;color:var(--muted)}
+.group-head{font-size:17px;margin-top:10px}
+.todo{list-style:none;padding:0!important;max-width:76ch}
+.todo li{position:relative;padding:8px 0 8px 32px;border-bottom:1px solid var(--line);margin:0!important}
+.todo li::before{content:"";position:absolute;left:2px;top:11px;width:16px;height:16px;border:2px solid var(--field);border-radius:3px}
+.todo small{display:block;font-size:15px;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line)}
+.compare{min-width:1040px;font-size:15px;table-layout:fixed}
+.compare thead th:first-child{width:132px}
+.compare th,.compare td{text-align:left!important;vertical-align:top;padding:10px 12px!important;line-height:1.4;border-top:1px solid var(--line)}
+.compare thead th{background:var(--tint);border-top:0;font-size:15px;vertical-align:bottom}
+.compare thead th small{display:block;font-weight:400;color:var(--muted)}
+.compare tbody th{width:132px;font-size:15px;background:#fff;position:sticky;left:0;box-shadow:1px 0 0 var(--line)}
+.compare td.nil{color:var(--muted)}
+.compare tr.sep th,.compare tr.sep td{border-top:2px solid var(--line)}
+.legend{font-size:15px;color:var(--muted)}
+.points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+.points li{margin:0!important}
+.refs{font-size:15px;color:var(--soft)}
+.refs li+li{margin-top:4px}
+@media (max-width:860px){.phases,.points{grid-template-columns:minmax(0,1fr)}.studies li{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.site-nav{gap:2px 16px}.people{gap:10px 28px}}
+@media print{.site-nav{display:none}.scroll{overflow:visible;border:0}.compare{min-width:0}.compare tbody th{position:static}}
