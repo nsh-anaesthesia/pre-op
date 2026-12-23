@@ -19,6 +19,16 @@ It covers elective surgery in adults aged 18 and over who are not pregnant.
 
 It works on phones, tablets and computers.
 
+## Pages
+
+| Page | What it is |
+| --- | --- |
+| `index.html` | The Pre-Operative Test Guide (the app). |
+| `guidelines.html` | A comparison of UCT 2020, SASA 2022, NICE NG45, the CAS Guidelines 2026 and Choosing Wisely Canada. Will be updated when SASA 2026–27 is released. |
+| `mmed.html` | An outline of the proposed MMed (Anaesthesia) study: what is known, the three phases and a To Do list. |
+
+All three share `styles.css` and the page links at the top.
+
 ## Put It Online with GitHub Pages
 
 1. Create a public repository on GitHub, for example `preop-test-guide`.
@@ -53,6 +63,7 @@ Four made-up patients appear above the form for demonstrations. To remove them, 
 - [ ] **New order rules:** review the rules added for missing results, DOACs, thyroid disease, known heart failure and suspected pulmonary hypertension (see below).
 - [ ] **ESC 2022 wording:** check the ESC notes against the full guideline text. They were written from a summary.
 - [ ] **Example patients:** remove them before clinical use.
+- [ ] **SASA 2026–27:** update `guidelines.html` and the rules when the new SASA guidelines are released.
 
 ## How Decisions Are Made
 
